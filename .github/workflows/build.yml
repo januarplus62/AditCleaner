@@ -1,0 +1,98 @@
+# Builds Adit Cleaner on GitHub (no tools needed on your PC).
+#  - Every push: build, self-test, AditCleaner.exe + AditCleanerSetup.exe as run artifacts.
+#  - Push a tag like v0.5.0: also creates a GitHub Release with AditCleanerSetup-<ver>.exe, the portable zip
+#    and SHA256SUMS.txt. Adit Cleaner's Update Center reads exactly these files.
+#  - Optional code signing: add repository secrets SIGN_PFX_BASE64 and SIGN_PFX_PASSWORD (see docs/CODE_SIGNING.md).
+name: build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Tools (NSIS, osslsigncode)
+        run: sudo apt-get update -q && sudo apt-get install -y -q nsis osslsigncode
+
+      - name: Version
+        id: ver
+        run: |
+          v=$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props)
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF#refs/tags/v}" != "$v" ]]; then
+            echo "::error::Tag ${GITHUB_REF#refs/tags/} does not match <Version>$v</Version> in Directory.Build.props"; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: dotnet build AditCleaner.sln -c Release
+
+      - name: Self-test
+        run: dotnet run -c Release --no-build --project tests/AditCleaner.SelfTest
+
+      - name: Publish win-x64 single file
+        run: dotnet publish src/AditCleaner.App/AditCleaner.App.csproj -c Release -r win-x64 -o publish
+
+      - name: Sign AditCleaner.exe (optional)
+        env:
+          PFX: ${{ secrets.SIGN_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+        if: env.PFX != ''
+        run: |
+          echo "$PFX" | base64 -d > "$RUNNER_TEMP/sign.pfx"
+          osslsigncode sign -pkcs12 "$RUNNER_TEMP/sign.pfx" -pass "$PFX_PASSWORD" -h sha256 \
+            -n "Adit Cleaner" -t http://timestamp.digicert.com -in publish/AditCleaner.exe -out publish/AditCleaner.signed.exe
+          mv publish/AditCleaner.signed.exe publish/AditCleaner.exe
+
+      - name: Installer
+        run: |
+          mkdir -p dist
+          makensis -V2 -DVERSION=${{ steps.ver.outputs.version }} installer/AditCleaner.nsi
+
+      - name: Sign installer (optional)
+        env:
+          PFX: ${{ secrets.SIGN_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+        if: env.PFX != ''
+        run: |
+          osslsigncode sign -pkcs12 "$RUNNER_TEMP/sign.pfx" -pass "$PFX_PASSWORD" -h sha256 \
+            -n "Adit Cleaner Setup" -t http://timestamp.digicert.com -in dist/AditCleanerSetup.exe -out dist/AditCleanerSetup.signed.exe
+          mv dist/AditCleanerSetup.signed.exe dist/AditCleanerSetup.exe
+          rm -f "$RUNNER_TEMP/sign.pfx"
+
+      - name: Package and checksums
+        run: |
+          v=${{ steps.ver.outputs.version }}
+          mv dist/AditCleanerSetup.exe "dist/AditCleanerSetup-$v.exe"
+          mkdir -p "pkg/AditCleaner_v$v"
+          cp -r publish/AditCleaner.exe publish/questpdf_fonts_lato.br publish/rules README.md "pkg/AditCleaner_v$v/"
+          (cd pkg && zip -qr "../dist/AditCleaner_v${v}_win-x64.zip" "AditCleaner_v$v")
+          (cd dist && sha256sum "AditCleanerSetup-$v.exe" "AditCleaner_v${v}_win-x64.zip" > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AditCleaner-${{ steps.ver.outputs.version }}
+          path: dist/*
+
+      - name: GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Adit Cleaner ${{ steps.ver.outputs.version }}
+          files: |
+            dist/AditCleanerSetup-${{ steps.ver.outputs.version }}.exe
+            dist/AditCleaner_v${{ steps.ver.outputs.version }}_win-x64.zip
+            dist/SHA256SUMS.txt

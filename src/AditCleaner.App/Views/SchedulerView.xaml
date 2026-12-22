@@ -1,0 +1,69 @@
+<UserControl x:Class="AditCleaner.App.Views.SchedulerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,14">
+                <Button DockPanel.Dock="Right" Content="Muat ulang" Command="{Binding RefreshCommand}" VerticalAlignment="Top" Margin="0" />
+                <StackPanel>
+                    <TextBlock Text="Jadwal &amp; Otomatisasi" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" MaxWidth="820" HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding ExePath, StringFormat='Program yang dijadwalkan: {0}'}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+
+            <ItemsControl ItemsSource="{Binding Jobs}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" VerticalAlignment="Top">
+                                        <Border.Background>
+                                            <SolidColorBrush Color="#334B5563" />
+                                        </Border.Background>
+                                        <TextBlock Foreground="{StaticResource TextBrush}" FontSize="11">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="Tidak aktif" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Active}" Value="True"><Setter Property="Text" Value="Terjadwal" /></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" />
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding StateText}" Style="{StaticResource Caption}" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <TextBlock Text="Frekuensi" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <ComboBox ItemsSource="{Binding DataContext.Frequencies, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Frequency}" Width="100" Margin="0,0,14,0" />
+                                    <TextBlock Text="Hari" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" Visibility="{Binding IsWeekly, Converter={StaticResource BoolToVisibility}}" />
+                                    <ComboBox ItemsSource="{Binding DataContext.Days, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Day}" Width="110" Margin="0,0,14,0"
+                                              Visibility="{Binding IsWeekly, Converter={StaticResource BoolToVisibility}}" />
+                                    <TextBlock Text="Jam (HH:mm)" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBox Text="{Binding Time, UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="0,0,14,0" />
+                                    <CheckBox Content="Lewati saat memakai baterai" IsChecked="{Binding SkipOnBattery}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                                    <CheckBox Content="Hak tertinggi (Administrator)" IsChecked="{Binding Highest}" VerticalAlignment="Center"
+                                              IsEnabled="{Binding DataContext.CanUseHighest, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </WrapPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button Style="{StaticResource PrimaryButton}" Content="Simpan jadwal" Command="{Binding DataContext.SaveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    <Button Content="Jalankan sekarang" Command="{Binding DataContext.RunNowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    <Button Style="{StaticResource DangerButton}" Content="Hapus jadwal" Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Text="Jadwal hanya berjalan saat Anda login. 'Hak tertinggi' memberi cakupan scan dan audit penuh, tetapi hanya bisa dipilih saat Adit Cleaner dibuka sebagai Administrator. Jika komputer mati pada jam jadwal, task dijalankan secepatnya setelah komputer menyala." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

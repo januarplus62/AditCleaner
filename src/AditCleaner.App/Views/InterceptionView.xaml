@@ -1,0 +1,102 @@
+<UserControl x:Class="AditCleaner.App.Views.InterceptionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Periksa sekarang" Command="{Binding CheckCommand}" VerticalAlignment="Top" Margin="0" />
+            <StackPanel>
+                <TextBlock Text="Deteksi Penyadapan" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding BaselineText}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Margin="0,0,0,8" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+
+        <TabControl>
+            <TabItem Header="{Binding Findings.Count}" HeaderStringFormat="Temuan ({0})">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="3*" /></Grid.ColumnDefinitions>
+                    <DataGrid ItemsSource="{Binding Findings}" SelectedItem="{Binding Selected, Mode=TwoWay}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Risiko" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Badge}" Background="{Binding Risk, Converter={StaticResource RiskBrush}}">
+                                            <TextBlock Text="{Binding Risk, Converter={StaticResource RiskText}}" Foreground="#0A0F1C" FontWeight="SemiBold" FontSize="11" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Area" Binding="{Binding Module}" Width="90" />
+                            <DataGridTextColumn Header="Temuan" Binding="{Binding Title}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="12,0,0,0">
+                        <Grid>
+                            <TextBlock Text="Tidak ada tanda penyadapan dari gateway, DNS, proxy, adapter, maupun sertifikat root." Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                       Visibility="{Binding Selected, Converter={StaticResource NullToCollapsedInverse}}" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ContentControl Content="{Binding Selected}" ContentTemplate="{StaticResource IndicatorTemplate}" />
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Jaringan saat ini">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Gateway (router) dan alamat MAC-nya" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
+                                <DataGrid ItemsSource="{Binding Gateways}" MaxHeight="160">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="IP gateway" Binding="{Binding Address}" Width="160" />
+                                        <DataGridTextColumn Header="MAC" Binding="{Binding Mac, TargetNullValue='(belum ada di tabel ARP)'}" Width="200" />
+                                        <DataGridTextColumn Header="Adapter" Binding="{Binding Adapter}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Margin="0,10,0,0"><Run Text="DNS: " FontWeight="SemiBold" /><Run Text="{Binding DnsText, Mode=OneWay}" /></TextBlock>
+                                <TextBlock Margin="0,4,0,0"><Run Text="Proxy: " FontWeight="SemiBold" /><Run Text="{Binding ProxyText, Mode=OneWay}" /></TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Adapter aktif" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
+                                <DataGrid ItemsSource="{Binding Adapters}" MaxHeight="220">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Nama" Binding="{Binding Name}" Width="160" />
+                                        <DataGridTextColumn Header="Deskripsi" Binding="{Binding Description}" Width="*" />
+                                        <DataGridTextColumn Header="Tipe" Binding="{Binding Type}" Width="120" />
+                                        <DataGridTextColumn Header="MAC" Binding="{Binding Mac}" Width="150" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="{Binding Roots.Count}" HeaderStringFormat="Sertifikat root ({0})">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Content="Buka certmgr.msc" Command="{Binding OpenCertMgrCommand}" Margin="0" />
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Text="Sertifikat root menentukan situs HTTPS mana yang dipercaya. Yang tidak dikenal ditampilkan paling atas. Adit Cleaner tidak menghapus sertifikat; gunakan certmgr.msc bila Anda yakin." />
+                    </DockPanel>
+                    <Border Style="{StaticResource Card}" Padding="8">
+                        <DataGrid ItemsSource="{Binding Roots}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Nama" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Kategori" Binding="{Binding Category}" Width="150" />
+                                <DataGridTextColumn Header="Disimpan di" Binding="{Binding Store}" Width="100" />
+                                <DataGridTextColumn Header="Masa berlaku" Binding="{Binding Valid}" Width="200" />
+                                <DataGridTextColumn Header="Thumbprint" Binding="{Binding Thumbprint}" Width="300" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

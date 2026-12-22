@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Dependency-free test runner for the Core engine (no xUnit/NUnit needed, so it builds offline and on CI).
+    Run from the repository root: dotnet run -c Release (project: tests/AditCleaner.SelfTest)
+    Exit code 0 = all tests passed.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Supplies the native YARA-X library (yara_x_capi) for Linux and Windows. -->
+    <PackageReference Include="YaraXSharp" Version="1.1.1.190" />
+    <ProjectReference Include="..\..\src\AditCleaner.Core\AditCleaner.Core.csproj" />
+    <ProjectReference Include="..\..\src\AditCleaner.Reports\AditCleaner.Reports.csproj" />
+    <ProjectReference Include="..\..\src\AditCleaner.Data\AditCleaner.Data.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\rules\signatures.json" Link="rules\signatures.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\rules\yara\*.yar" Link="rules\yara\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

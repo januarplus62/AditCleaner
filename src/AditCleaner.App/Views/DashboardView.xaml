@@ -1,0 +1,142 @@
+<UserControl x:Class="AditCleaner.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <!-- Header -->
+            <Grid Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="Dashboard Keamanan" Style="{StaticResource PageTitle}" />
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0">
+                        <Run Text="{Binding ComputerName, Mode=OneWay}" /><Run Text=" • " /><Run Text="{Binding UserName, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding ClockTime}" FontSize="26" FontWeight="Light" HorizontalAlignment="Right" />
+                    <TextBlock Text="{Binding ClockDate}" Style="{StaticResource Caption}" HorizontalAlignment="Right" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Score + actions -->
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="3*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Margin="0,0,12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Width="120" Height="120">
+                            <Ellipse Stroke="{StaticResource BorderBrush}" StrokeThickness="10" />
+                            <Ellipse Stroke="{Binding ScoreLevel, Converter={StaticResource RiskBrush}}" StrokeThickness="10" Opacity="0.9" />
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding Score}" FontSize="36" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                <TextBlock Text="dari 100" Style="{StaticResource Caption}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Skor keamanan" Style="{StaticResource Caption}" />
+                            <TextBlock Text="{Binding ScoreTitle}" FontSize="22" FontWeight="SemiBold"
+                                       Foreground="{Binding ScoreLevel, Converter={StaticResource RiskBrush}}" />
+                            <ItemsControl ItemsSource="{Binding ScoreReasons}" Margin="0,8,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StringFormat='• {0}'}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Sumber daya sistem" Style="{StaticResource SectionTitle}" />
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="70" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="CPU" Style="{StaticResource Caption}" />
+                            <TextBlock Grid.Column="1" Text="{Binding CpuText}" />
+                            <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Value="{Binding CpuPercent, Mode=OneWay}" Margin="0,4,0,12" />
+                            <TextBlock Grid.Row="2" Text="RAM" Style="{StaticResource Caption}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RamText}" />
+                            <ProgressBar Grid.Row="3" Grid.ColumnSpan="2" Value="{Binding RamPercent, Mode=OneWay}" Margin="0,4,0,12" />
+                            <TextBlock Grid.Row="4" Text="Disk" Style="{StaticResource Caption}" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DiskText}" />
+                            <ProgressBar Grid.Row="5" Grid.ColumnSpan="2" Value="{Binding DiskPercent, Mode=OneWay}" Margin="0,4,0,12" />
+                            <TextBlock Grid.Row="6" Text="Jaringan" Style="{StaticResource Caption}" />
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding NetText}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Notification center (results of scheduled runs and updates) -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12" BorderBrush="{StaticResource AccentBrush}"
+                    Visibility="{Binding HasNotifications, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6">
+                        <Button DockPanel.Dock="Right" Content="Tandai sudah dibaca" Command="{Binding MarkReadCommand}" Margin="0" Padding="10,4" />
+                        <TextBlock Text="Notifikasi" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Margin="0" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Notifications}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{Binding Risk, Converter={StaticResource RiskBrush}}" BorderThickness="3,0,0,0" Padding="10,4" Margin="0,4">
+                                    <StackPanel>
+                                        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap">
+                                            <Run Text="{Binding At, StringFormat='dd MMM HH:mm', Mode=OneWay}" Foreground="{StaticResource MutedBrush}" /><Run Text="  " /><Run Text="{Binding Title, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Body}" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="{Binding Body, Converter={StaticResource NullToVisibility}}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Quick actions -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <Button Style="{StaticResource PrimaryButton}" Command="{Binding QuickScanCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE945;" FontFamily="{StaticResource IconFont}" Margin="0,1,8,0" />
+                        <TextBlock Text="Jalankan Quick Scan" />
+                    </StackPanel>
+                </Button>
+                <Button Content="Full Scan" Command="{Binding FullScanCommand}" />
+                <Button Content="Perbarui status" Command="{Binding RefreshCommand}" />
+            </StackPanel>
+
+            <!-- Status tiles -->
+            <TextBlock Text="Status perlindungan" Style="{StaticResource SectionTitle}" />
+            <UniformGrid Columns="3">
+                <ContentControl Content="{Binding Antivirus}" />
+                <ContentControl Content="{Binding Defender}" />
+                <ContentControl Content="{Binding Firewall}" />
+                <ContentControl Content="{Binding Threats}" />
+                <ContentControl Content="{Binding Scripts}" />
+                <ContentControl Content="{Binding Quarantined}" />
+                <ContentControl Content="{Binding LastScan}" />
+                <ContentControl Content="{Binding Internet}" />
+                <ContentControl Content="{Binding DiskHealth}" />
+                <ContentControl Content="{Binding Activation}" />
+                <ContentControl Content="{Binding Uptime}" />
+                <ContentControl Content="{Binding AuditTile}" />
+                <ContentControl Content="{Binding NetTile}" />
+                <ContentControl Content="{Binding JunkTile}" />
+                <ContentControl Content="{Binding YaraTile}" />
+                <ContentControl Content="{Binding RealtimeTile}" />
+                <ContentControl Content="{Binding SoftwareTile}" />
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

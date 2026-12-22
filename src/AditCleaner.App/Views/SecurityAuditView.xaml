@@ -1,0 +1,123 @@
+<UserControl x:Class="AditCleaner.App.Views.SecurityAuditView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <TextBlock Text="Periode:" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox ItemsSource="{Binding DayOptions}" SelectedItem="{Binding Days}" Width="70" Margin="0,0,4,0" ItemStringFormat="{}{0} hari" />
+                <Button Style="{StaticResource PrimaryButton}" Command="{Binding RunCommand}" Margin="8,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" Margin="0,1,8,0" />
+                        <TextBlock Text="Jalankan audit" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Hacking &amp; Unauthorized Access Detection" Style="{StaticResource PageTitle}" />
+                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" MaxWidth="760" HorizontalAlignment="Left"
+                           Text="Memeriksa log login, perubahan akun dan grup admin, Remote Desktop, software remote access, service, scheduled task, autostart, pengecualian Defender, firewall, dan koneksi jaringan. Setiap temuan disertai bukti." />
+                <TextBlock Text="{Binding LastRun}" Style="{StaticResource Caption}" Margin="0,4,0,0" Foreground="{StaticResource AccentBrush}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Not elevated -->
+        <Border Grid.Row="1" Background="#26EAB308" BorderBrush="#EAB308" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12"
+                Visibility="{Binding IsElevated, Converter={StaticResource InverseBoolToVisibility}}">
+            <TextBlock TextWrapping="Wrap"
+                       Text="Adit Cleaner berjalan tanpa hak Administrator. Event log Security (login, akun) dan pengecualian Defender hanya bisa dibaca oleh Administrator — klik 'Mulai ulang sebagai Admin' di sidebar untuk audit lengkap." />
+        </Border>
+
+        <!-- Progress / result summary -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,12">
+            <Grid>
+                <StackPanel Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding Step}" Margin="0,0,0,8" />
+                    <ProgressBar Value="{Binding Progress, Mode=OneWay}" />
+                </StackPanel>
+                <Grid Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Badge}" Background="{Binding Overall, Converter={StaticResource RiskBrush}}" Padding="14,8" Margin="0,0,16,0" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding Overall, Converter={StaticResource RiskText}}" Foreground="#0A0F1C" FontWeight="Bold" FontSize="15" />
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Assessment}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Disclaimer}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="Klik 'Jalankan audit' untuk memulai. Biasanya selesai dalam kurang dari satu menit." Style="{StaticResource Caption}">
+                    <TextBlock.Visibility>
+                        <MultiBinding Converter="{StaticResource BothFalseToVisible}">
+                            <Binding Path="IsRunning" />
+                            <Binding Path="HasResult" />
+                        </MultiBinding>
+                    </TextBlock.Visibility>
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="3" Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+            <TabItem Header="{Binding Indicators.Count}" HeaderStringFormat="Temuan ({0})">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="3*" />
+                    </Grid.ColumnDefinitions>
+                    <DataGrid ItemsSource="{Binding Indicators}" SelectedItem="{Binding Selected, Mode=TwoWay}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Risiko" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Badge}" Background="{Binding Risk, Converter={StaticResource RiskBrush}}">
+                                            <TextBlock Text="{Binding Risk, Converter={StaticResource RiskText}}" Foreground="#0A0F1C" FontWeight="SemiBold" FontSize="11" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Area" Binding="{Binding Module}" Width="110" />
+                            <DataGridTextColumn Header="Temuan" Binding="{Binding Title}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="12,0,0,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ContentControl Content="{Binding Selected}" ContentTemplate="{StaticResource IndicatorTemplate}" />
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{Binding Unreadable.Count}" HeaderStringFormat="Tidak dapat dibaca ({0})">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Text="Sumber berikut tidak dapat diperiksa. Tidak adanya temuan dari sumber ini BUKAN berarti aman." />
+                        <ItemsControl ItemsSource="{Binding Unreadable}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+            <TabItem Header="{Binding Checked.Count}" HeaderStringFormat="Diperiksa ({0})">
+                <Border Style="{StaticResource Card}">
+                    <ItemsControl ItemsSource="{Binding Checked}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding StringFormat='✓ {0}'}" TextWrapping="Wrap" Margin="0,2" /></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

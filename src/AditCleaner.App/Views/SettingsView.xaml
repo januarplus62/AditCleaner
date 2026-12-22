@@ -1,0 +1,65 @@
+<UserControl x:Class="AditCleaner.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+            <TextBlock Text="Pengaturan" Style="{StaticResource PageTitle}" Margin="0,0,0,16" />
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Pemindaian" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Content="Periksa isi arsip ZIP (termasuk arsip bersarang, dengan batas anti zip-bomb)" IsChecked="{Binding InspectArchives}" />
+                    <CheckBox Content="Tampilkan temuan informasi (risiko rendah) pada hasil scan" IsChecked="{Binding ShowInformationalFindings}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Batas analisis isi per file (MB):" VerticalAlignment="Center" Width="260" />
+                        <TextBox Text="{Binding MaxContentAnalysisMb, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                        <TextBlock Text="  File lebih besar tetap dicek hash-nya." Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="Jumlah thread scan:" VerticalAlignment="Center" Width="260" />
+                        <TextBox Text="{Binding ScanThreads, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                        <TextBlock Text="{Binding MaxThreads, StringFormat='  (maks {0})'}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Microsoft Defender" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{Binding DefenderPath}" Style="{StaticResource Caption}" Margin="0,0,0,6" />
+                    <CheckBox Content="Minta second opinion Microsoft Defender untuk file yang ditandai mencurigakan" IsChecked="{Binding ConfirmWithDefender}" IsEnabled="{Binding DefenderAvailable}" />
+                    <CheckBox Content="Deep Scan: periksa SEMUA executable dengan Defender (jauh lebih lambat)" IsChecked="{Binding DeepScanDefenderAllExecutables}" IsEnabled="{Binding DefenderAvailable}" />
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="Adit Cleaner memanggil Defender hanya untuk melapor (-DisableRemediation) dan tidak pernah mengubah pengaturan Defender atau Windows Firewall." />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Privasi" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Content="Izinkan cek koneksi internet (resolusi DNS www.msftconnecttest.com, sama seperti Windows)" IsChecked="{Binding AllowConnectivityCheck}" />
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Text="Semua analisis berjalan lokal. Adit Cleaner tidak mengunggah file atau data pribadi ke mana pun." />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                <Button Style="{StaticResource PrimaryButton}" Content="Simpan pengaturan" Command="{Binding SaveCommand}" />
+                <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Data &amp; pemeliharaan" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{Binding DataFolder, StringFormat='Folder data: {0}'}" Style="{StaticResource Caption}" Margin="0,0,0,8" />
+                    <WrapPanel>
+                        <Button Content="Backup database sekarang" Command="{Binding BackupCommand}" Margin="0,0,8,8" />
+                        <Button Content="Cek integritas database" Command="{Binding IntegrityCommand}" Margin="0,0,8,8" />
+                        <Button Content="Buka folder log" Command="{Binding OpenLogsCommand}" Margin="0,0,8,8" />
+                        <Button Content="Buka folder data" Command="{Binding OpenDataCommand}" Margin="0,0,8,8" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

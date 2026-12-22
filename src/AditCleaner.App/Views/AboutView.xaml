@@ -1,0 +1,73 @@
+<UserControl x:Class="AditCleaner.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                <Image Source="pack://application:,,,/Assets/logo.png" Width="64" Height="64" />
+                <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="ADIT CLEANER" Style="{StaticResource PageTitle}" />
+                    <TextBlock Style="{StaticResource Caption}">
+                        <Run Text="Professional System Security &amp; Optimization • versi " /><Run Text="{Binding Version, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Mesin deteksi" Style="{StaticResource SectionTitle}" />
+                    <ItemsControl ItemsSource="{Binding Engines}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="300" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse Width="9" Height="9" Margin="0,0,10,0" Fill="{Binding Available, Converter={StaticResource RiskBrush}}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Status}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Batasan yang perlu diketahui" Style="{StaticResource SectionTitle}" />
+                    <TextBlock TextWrapping="Wrap" Style="{StaticResource Caption}" FontSize="13">
+                        • Tidak ada perangkat lunak yang dapat mendeteksi semua malware. Adit Cleaner menggabungkan signature, heuristik, analisis script dan Microsoft Defender, serta menampilkan bukti untuk setiap temuan.<LineBreak />
+                        • Temuan heuristik dan script adalah indikator, bukan vonis. Hanya kecocokan signature/hash atau deteksi Defender yang diberi vonis "Berbahaya".<LineBreak />
+                        • File yang terkunci, dilindungi, terenkripsi, atau berformat arsip yang tidak didukung dilaporkan sebagai "Tidak diperiksa" — scan tidak pernah mengklaim sistem bersih bila cakupannya tidak lengkap.<LineBreak />
+                        • Database signature bawaan masih kecil. Perlindungan utama terhadap malware yang dikenal tetap berasal dari Microsoft Defender.
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Peta pengembangan" Style="{StaticResource SectionTitle}" />
+                    <ItemsControl ItemsSource="{Binding Roadmap}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="80" />
+                                        <ColumnDefinition Width="240" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Phase}" Foreground="{StaticResource AccentBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Module}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Description}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

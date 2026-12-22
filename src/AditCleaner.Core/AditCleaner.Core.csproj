@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Core engine. Deliberately depends ONLY on the .NET base class library so it can be
+    compiled and unit-tested on any OS (including CI on Linux). Windows-only functionality
+    is reached through P/Invoke and guarded with OperatingSystem.IsWindows().
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- required by LibraryImport source generator -->
+    <RootNamespace>AditCleaner.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

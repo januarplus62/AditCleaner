@@ -1,0 +1,121 @@
+<UserControl x:Class="AditCleaner.App.Views.StartupPerformanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Perbarui" Command="{Binding RefreshCommand}" VerticalAlignment="Top" Margin="0" />
+            <StackPanel>
+                <TextBlock Text="Startup &amp; Performance" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Margin="0,0,0,8" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+
+        <TabControl>
+            <TabItem Header="{Binding Recommendations.Count}" HeaderStringFormat="Rekomendasi ({0})">
+                <Border Style="{StaticResource Card}" Padding="12">
+                    <Grid>
+                        <TextBlock Text="Tidak ada rekomendasi — sistem dalam kondisi baik saat diperiksa." HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Recommendations.Count}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Recommendations}" ItemTemplate="{StaticResource IndicatorTemplate}" />
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="{Binding Startup.Count}" HeaderStringFormat="Startup apps ({0})">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="*" MinWidth="290" />
+                    </Grid.ColumnDefinitions>
+                    <DataGrid ItemsSource="{Binding Startup}" SelectedItem="{Binding SelectedStartup, Mode=TwoWay}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Risiko" Width="75">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Badge}" Background="{Binding Risk, Converter={StaticResource RiskBrush}}">
+                                            <TextBlock Text="{Binding Risk, Converter={StaticResource RiskText}}" Foreground="#0A0F1C" FontWeight="SemiBold" FontSize="11" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Status" Binding="{Binding StateText}" Width="75" />
+                            <DataGridTextColumn Header="Nama" Binding="{Binding Name}" Width="160" />
+                            <DataGridTextColumn Header="Penerbit" Binding="{Binding Publisher}" Width="150" />
+                            <DataGridTextColumn Header="Tanda tangan" Binding="{Binding Signature}" Width="115" />
+                            <DataGridTextColumn Header="Sumber" Binding="{Binding SourceText}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="12,0,0,0">
+                        <Grid>
+                            <TextBlock Text="Pilih program startup." Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Visibility="{Binding SelectedStartup, Converter={StaticResource NullToCollapsedInverse}}" />
+                            <StackPanel DataContext="{Binding SelectedStartup}" Visibility="{Binding Converter={StaticResource NullToVisibility}}">
+                                <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Publisher}" Style="{StaticResource Caption}" />
+                                <TextBox Text="{Binding Command, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Margin="0,8,0,0" FontFamily="{StaticResource CodeFont}" FontSize="12" />
+                                <TextBlock Text="{Binding RiskReason}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource AccentBrush}"
+                                           Visibility="{Binding RiskReason, Converter={StaticResource NullToVisibility}}" />
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Content="Nonaktifkan" Margin="0,0,6,6" Command="{Binding DataContext.DisableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                    <Button Content="Aktifkan" Margin="0,0,6,6" Command="{Binding DataContext.EnableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                    <Button Content="Buka lokasi" Margin="0,0,6,6" Command="{Binding DataContext.OpenStartupLocationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                           Text="Menonaktifkan memakai mekanisme yang sama dengan Task Manager: program tidak dihapus dan bisa diaktifkan kembali kapan saja." />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Proses">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="Buka lokasi" Command="{Binding OpenProcessLocationCommand}" />
+                        <Button Style="{StaticResource DangerButton}" Content="Hentikan proses…" Command="{Binding TerminateCommand}" />
+                        <TextBlock Text="80 proses teratas menurut CPU lalu memori. Proses penting Windows tidak dapat dihentikan." Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding Processes}" SelectedItem="{Binding SelectedProcess, Mode=TwoWay}" CanUserSortColumns="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Proses" Binding="{Binding Name}" Width="170" />
+                            <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="65" />
+                            <DataGridTextColumn Header="CPU" Binding="{Binding Cpu}" SortMemberPath="CpuValue" Width="70" />
+                            <DataGridTextColumn Header="Memori" Binding="{Binding Memory}" SortMemberPath="MemValue" Width="90" />
+                            <DataGridTextColumn Header="Lokasi" Binding="{Binding Path}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{Binding Services.Count}" HeaderStringFormat="Service ({0})">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <CheckBox Content="Hanya service non-Windows" IsChecked="{Binding OnlyThirdParty}" Margin="0,0,16,0" />
+                        <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center"
+                                   Text="Hanya baca. Service penting Windows tidak boleh dimatikan; ubah service pihak ketiga lewat services.msc bila benar-benar perlu." />
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding ServicesView}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nama" Binding="{Binding DisplayName}" Width="220" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="80" />
+                            <DataGridTextColumn Header="Start" Binding="{Binding StartType}" Width="80" />
+                            <DataGridCheckBoxColumn Header="Windows" Binding="{Binding IsWindows}" Width="70" />
+                            <DataGridTextColumn Header="Program" Binding="{Binding ImagePath}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

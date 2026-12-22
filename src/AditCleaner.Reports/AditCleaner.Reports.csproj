@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Report builders and exporters (PDF, HTML, CSV, JSON). Cross-platform, so it is unit-tested on CI.
+    PDF uses QuestPDF under its Community license (free for individuals and organizations with
+    under USD 1M annual revenue; see https://www.questpdf.com/license/).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AditCleaner.Reports</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AditCleaner.Core\AditCleaner.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "version": "2026.12.22.1",
+  "description": "Adit Cleaner local signature database. Patterns are base64-encoded so that this file itself is not flagged by other antivirus products. Extend via the Update Center (planned) or by adding entries here.",
+  "hashes": [
+    {
+      "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+      "name": "EICAR-Test-File (not a virus)",
+      "category": "TestFile",
+      "risk": "High"
+    }
+  ],
+  "contentSignatures": [
+    {
+      "id": "SIG-EICAR-001",
+      "name": "EICAR-Test-File (not a virus)",
+      "category": "TestFile",
+      "risk": "High",
+      "patternBase64": "WDVPIVAlQEFQWzRcUFpYNTQoUF4pN0NDKTd9JEVJQ0FSLVNUQU5EQVJELUFOVElWSVJVUy1URVNULUZJTEUhJEgrSCo=",
+      "maxOffset": 0,
+      "maxFileSize": 128
+    }
+  ]
+}

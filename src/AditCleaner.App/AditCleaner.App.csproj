@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>AditCleaner.App</RootNamespace>
+    <AssemblyName>AditCleaner</AssemblyName>
+    <ApplicationIcon>Assets\AditCleaner.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+
+    <!-- Release publishing: one self-contained AditCleaner.exe (no .NET install needed on the target PC). -->
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- WPF does not support trimming. -->
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AditCleaner.Core\AditCleaner.Core.csproj" />
+    <ProjectReference Include="..\AditCleaner.Data\AditCleaner.Data.csproj" />
+    <ProjectReference Include="..\AditCleaner.Windows\AditCleaner.Windows.csproj" />
+    <ProjectReference Include="..\AditCleaner.Reports\AditCleaner.Reports.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Native YARA-X engine (yara_x_capi.dll). Adit Cleaner calls its C API directly (Core/Detection/YaraXEngine). -->
+    <PackageReference Include="YaraXSharp" Version="1.1.1.190" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\AditCleaner.ico" />
+    <Resource Include="Assets\logo.png" />
+    <!-- Shown from code (not as a SplashScreen item) so scheduled background runs show no splash. -->
+    <Resource Include="Assets\splash.png" />
+    <!-- Rules are kept as a plain file next to the exe so they can be updated without rebuilding. -->
+    <None Include="..\..\rules\signatures.json" Link="rules\signatures.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\rules\yara\*.yar" Link="rules\yara\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>
