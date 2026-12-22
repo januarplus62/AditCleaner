@@ -332,7 +332,7 @@ public sealed class RealtimeViewModel : PageViewModel
     {
         if (!_s.License.Allowed(Features.RealtimeProtection))
         {
-            Dialogs.Error("Perlindungan real-time adalah fitur premium. Buka halaman Lisensi untuk mengaktifkan lisensi Professional atau VVIP Anda.");
+            Dialogs.Error(LicenseGate.LockedMessage("Perlindungan real-time"));
             return;
         }
         await SaveAsync();
@@ -357,7 +357,7 @@ public sealed class RealtimeViewModel : PageViewModel
     {
         if (!_s.License.Allowed(Features.RealtimeProtection))
         {
-            Dialogs.Error("Perlindungan real-time adalah fitur premium. Buka halaman Lisensi untuk mengaktifkannya.");
+            Dialogs.Error(LicenseGate.LockedMessage("Perlindungan real-time"));
             return;
         }
         string exe = Environment.ProcessPath ?? "";

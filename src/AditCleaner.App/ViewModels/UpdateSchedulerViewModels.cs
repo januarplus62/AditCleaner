@@ -332,6 +332,11 @@ public sealed class SchedulerViewModel : PageViewModel
 
     private async Task SaveAsync(ScheduleRow row)
     {
+        if (!_s.License.Allowed(AditCleaner.Licensing.Features.ScheduledTasks))
+        {
+            Dialogs.Error(LicenseGate.LockedMessage("Jadwal"));
+            return;
+        }
         if (!TimeOnly.TryParseExact(row.Time.Trim(), ["HH:mm", "H:mm"], out var time))
         {
             Dialogs.Error("Format jam harus HH:mm, misalnya 09:30.");
@@ -370,6 +375,11 @@ public sealed class SchedulerViewModel : PageViewModel
 
     private async Task RunNowAsync(ScheduleRow row)
     {
+        if (!_s.License.Allowed(AditCleaner.Licensing.Features.ScheduledTasks))
+        {
+            Dialogs.Error(LicenseGate.LockedMessage("Jadwal"));
+            return;
+        }
         try
         {
             await Task.Run(() => ScheduledTaskService.RunNow(row.Job));

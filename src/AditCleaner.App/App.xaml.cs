@@ -67,6 +67,7 @@ public partial class App : Application
         var window = new MainWindow { DataContext = new MainViewModel(services) };
         MainWindow = window;
         window.Show();
+        services.License.StartAutoRefresh(() => Dispatcher.InvokeAsync(services.NotifyDataChanged));
 
         if (services.SignatureLoadError is not null)
             Dialogs.Error($"Database signature tidak dapat dimuat: {services.SignatureLoadError}\n\nDeteksi berbasis signature dinonaktifkan sampai masalah ini diperbaiki. Heuristik dan Script Analyzer tetap berjalan.");

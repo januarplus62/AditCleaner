@@ -68,6 +68,12 @@ public static class BackgroundMonitor
         using var stop = new EventWaitHandle(false, EventResetMode.ManualReset, StopEventName);
 
         var s = await AppServices.CreateAsync();
+        if (!await s.License.RefreshAndCheckAsync(AditCleaner.Licensing.Features.RealtimeProtection))
+        {
+            await NotifyUnlicensedAsync(s, "Perlindungan real-time tidak dimulai");
+            mutex.ReleaseMutex();
+            return 0;
+        }
         s.Log.Info("Background monitor started");
         await Task.WhenAny(s.DetectionContentReady, Task.Delay(TimeSpan.FromMinutes(3)));
 
@@ -110,13 +116,36 @@ public static class BackgroundMonitor
             }
         }, cts.Token);
 
+        // License heartbeat: keeps the license validated while the window is closed, and stops when it ends.
+        bool unlicensed = false;
+        var licenseLoop = Task.Run(async () =>
+        {
+            while (true)
+            {
+                await Task.Delay(LicenseGate.RefreshEvery, cts.Token);
+                if (await s.License.RefreshAndCheckAsync(AditCleaner.Licensing.Features.RealtimeProtection)) continue;
+                unlicensed = true;
+                stop.Set();
+                return;
+            }
+        }, cts.Token);
+
         await Task.Run(() => stop.WaitOne());
         cts.Cancel();
         try { await netLoop; } catch (OperationCanceledException) { }
+        try { await licenseLoop; } catch (OperationCanceledException) { }
         guard.Stop();
+        if (unlicensed) await NotifyUnlicensedAsync(s, "Perlindungan real-time berhenti");
         await s.Store.AddAuditAsync("RealtimeMonitor", "stop", $"{guard.FilesScanned} file diperiksa");
         s.Log.Info("Background monitor stopped", new { guard.FilesScanned });
         mutex.ReleaseMutex();
         return 0;
+    }
+
+    private static async Task NotifyUnlicensedAsync(AppServices s, string title)
+    {
+        await s.Store.AddAuditAsync("RealtimeMonitor", "no-license", s.License.StatusSummary());
+        await Notifier.NotifyAsync(s, NotificationSource, RiskLevel.Medium, title,
+            $"File baru TIDAK lagi diperiksa otomatis. Status lisensi: {s.License.StatusSummary()}. Buka Adit Cleaner → Lisensi.", toast: true);
     }
 }

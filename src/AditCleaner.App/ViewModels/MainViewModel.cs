@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using AditCleaner.App.Mvvm;
 using AditCleaner.App.Services;
 using AditCleaner.Core.Models;
+using AditCleaner.Licensing;
 
 namespace AditCleaner.App.ViewModels;
 
@@ -91,18 +92,18 @@ public sealed class MainViewModel : ObservableObject
         Navigation.Add(new NavItem("Script Analyzer", "\uE943", () => Go(ScriptAnalyzer)));
         Navigation.Add(new NavItem("Network Security", "\uE968", () => Go(Network)));
         Navigation.Add(new NavItem("Hacking Detection", "\uE7BA", () => Go(Audit)));
-        Navigation.Add(new NavItem("Deteksi Penyadapan", "\uE701", () => Go(Interception)));
-        Navigation.Add(new NavItem("Perubahan Sistem", "\uE81C", () => Go(Changes)));
+        Navigation.Add(new NavItem("Deteksi Penyadapan", "\uE701", () => GoPremium(Interception, Features.InterceptionDetection)));
+        Navigation.Add(new NavItem("Perubahan Sistem", "\uE81C", () => GoPremium(Changes, Features.SystemChanges)));
         Navigation.Add(new NavItem("Privacy Audit", "\uE8D7", () => Go(Privacy)));
         Navigation.Add(new NavItem("Junk Cleaner", "\uE74D", () => Go(Junk)));
         Navigation.Add(new NavItem("Startup & Performance", "\uEC4A", () => Go(StartupPerf)));
         Navigation.Add(new NavItem("Software Manager", "\uE71D", () => Go(Software)));
-        Navigation.Add(new NavItem("Hardware Health", "\uE950", () => Go(Hardware)));
+        Navigation.Add(new NavItem("Hardware Health", "\uE950", () => GoPremium(Hardware, Features.HardwareHealth)));
         Navigation.Add(new NavItem("Informasi Sistem", "\uE7F8", () => Go(SystemInfo)));
         Navigation.Add(new NavItem("Karantina", "\uE72E", () => Go(Quarantine)));
         Navigation.Add(new NavItem("Reports", "\uE8A5", () => Go(Reports)));
         Navigation.Add(new NavItem("Jadwal", "\uE787", () => Go(Scheduler)));
-        Navigation.Add(new NavItem("Update Center", "\uE895", () => Go(UpdateCenter)));
+        Navigation.Add(new NavItem("Update Center", "\uE895", () => GoPremium(UpdateCenter, Features.UpdateCenter)));
         Navigation.Add(new NavItem("Lisensi", "\uE8D7", () => Go(License)));
         Navigation.Add(new NavItem("Pengaturan", "\uE713", () => Go(Settings)));
         Navigation.Add(new NavItem("Tentang", "\uE946", () => Go(About)));
@@ -119,6 +120,11 @@ public sealed class MainViewModel : ObservableObject
         Scan.SelectMode(mode);
         Go(Scan);
     }
+
+    /// <summary>Opens a premium page, or an explanation when the license does not cover it. Real-time and Jadwal
+    /// are not gated here: their pages must stay reachable to stop the monitor and remove schedules.</summary>
+    private void GoPremium(PageViewModel page, string feature) =>
+        Go(Services.License.Allowed(feature) ? page : new LockedFeatureViewModel(page.Title, Services.License.StatusSummary(), () => Select("Lisensi")));
 
     private void StartScanFromDashboard(ScanMode mode)
     {

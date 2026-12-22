@@ -1,0 +1,15 @@
+<UserControl x:Class="AditCleaner.App.Views.LockedFeatureView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,14" />
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="28" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding LicenseStatus}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,12" />
+                <Button Style="{StaticResource PrimaryButton}" Content="Buka halaman Lisensi" Command="{Binding OpenLicenseCommand}" HorizontalAlignment="Left" Margin="0" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
