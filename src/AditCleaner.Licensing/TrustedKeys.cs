@@ -11,7 +11,7 @@ namespace AditCleaner.Licensing;
 /// </summary>
 public static class TrustedKeys
 {
-    public const string Issuer = "https://license.aditcleaner.example";
+    public const string Issuer = "https://aditcleaner.taildc4daf.ts.net";   // must equal the server's ADIT_ISSUER
     public const string Audience = "adit-cleaner-desktop";
     public const string Product = "AditCleaner";
 
@@ -20,7 +20,7 @@ public static class TrustedKeys
     // kid → base64 public key (32 bytes). Replace the placeholder with your server's real key(s).
     private static readonly (string Kid, string PublicKeyBase64)[] Keys =
     [
-        (Placeholder, ""),
+        ("kd8d88d7bb624", "Fk9U+x20GibYlhLopqWBp949I3s/GiCkDEsEHqtaM4Q="),   // production key (server ADIT_SIGNING_KID)
     ];
 
     public static bool Configured => Keys.Any(k => k.Kid != Placeholder && k.PublicKeyBase64.Length > 0);

@@ -1493,8 +1493,9 @@ TestSync("Licensing client: token verification, and LicenseManager login→activ
     // Persisted state: a fresh manager over the same store stays revoked.
     Assert(!new LicenseManager(api, store, verifier, "0.7.0").Evaluate().PremiumEnabled, "revoked persisted across restart");
 
-    // TrustedKeys placeholder build is not configured (safe default: unlicensed).
-    Assert(!TrustedKeys.Configured, "placeholder key = not configured");
+    // The embedded production key is configured, and it does not accept tokens signed by any other key.
+    Assert(TrustedKeys.Configured, "production key configured");
+    Assert(TrustedKeys.CreateVerifier().Verify(SignToken("PRO")).Error == TokenVerifyError.UnknownKeyId, "embedded verifier rejects a foreign kid");
 });
 
 // ================================ Runner ================================
