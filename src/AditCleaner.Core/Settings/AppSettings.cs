@@ -28,6 +28,14 @@ public sealed class AppSettings
     /// <summary>How often the background monitor re-checks the network for interception signs (minutes).</summary>
     public int NetworkWatchMinutes { get; set; } = 15;
 
+    // Licensing (Professional/VVIP). Secrets are DPAPI-protected base64; never stored in plain text.
+    public string? LicenseServerUrl { get; set; }
+    public string? LicenseId { get; set; }
+    public string? LicenseEmail { get; set; }
+    public string? ProtectedLicenseSnapshot { get; set; }
+    public string? ProtectedLicenseJwt { get; set; }
+    public string? ProtectedHardwareId { get; set; }
+
     public AppSettings Clone() => FromJson(ToJson());
 
     public string ToJson() => JsonSerializer.Serialize(this);

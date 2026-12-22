@@ -34,6 +34,9 @@ public sealed class AppServices
     /// <summary>Completes when YARA rules and hash feeds have been loaded in the background.</summary>
     public Task DetectionContentReady { get; private set; } = Task.CompletedTask;
     public required AppSettings Settings { get; set; }
+
+    /// <summary>Licensing (Professional/VVIP). Enforced only when a trusted key is embedded and a server URL is set.</summary>
+    public LicenseGate License { get; private set; } = null!;
     public string? SignatureLoadError { get; init; }
     public bool IsElevated { get; } = WindowsPlatform.IsElevated();
 
@@ -137,6 +140,7 @@ public sealed class AppServices
             SignatureLoadError = sigError,
         };
         self = Current;
+        Current.License = new LicenseGate(Current);
         Current.DetectionContentReady = Task.Run(Current.ReloadDetectionContent);
         if (settings.AutoUpdateOnStart && (settings.LastUpdateCheck is null || DateTimeOffset.Now - settings.LastUpdateCheck > TimeSpan.FromDays(1)))
             _ = Task.Run(async () =>

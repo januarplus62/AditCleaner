@@ -79,6 +79,11 @@ Daftar file yang dikarantina beserta alasan, lokasi asal, dan status integritas.
 ## Informasi Sistem
 OS, build, aktivasi, perangkat keras, disk & kesehatannya, baterai, identitas perangkat, dan daftar driver (perangkat bermasalah di atas). Nilai yang tidak tersedia di perangkat Anda ditampilkan sebagai *Tidak tersedia*.
 
+## Lisensi (Professional & VVIP)
+Buka halaman **Lisensi**. Jika Anda membangun sendiri backend-nya (repo *AditCleaner-Server*), isi **URL server** (https) lalu **Simpan URL**. Masuk dengan email dan kata sandi akun pembelian Anda, masukkan **ID lisensi**, lalu **Aktifkan**. Satu lisensi aktif di satu perangkat; untuk pindah perangkat gunakan **Lepaskan dari perangkat ini** atau ajukan penggantian (disetujui admin). Status, sisa hari, dan masa tenggang offline 72 jam ditampilkan di halaman ini dan di Dashboard.
+
+Catatan: lisensi hanya diberlakukan bila build menanam kunci publik server di `AditCleaner.Licensing/TrustedKeys.cs` dan URL server sudah diatur. Tanpa itu, aplikasi berjalan tanpa pembatasan.
+
 ## Perlindungan Real-time
 Tekan **Nyalakan** untuk menjalankan monitor di latar belakang. Monitor tetap berjalan walau jendela Adit Cleaner ditutup. **Mulai otomatis saat login** membuat task `RealtimeMonitor` di Task Scheduler, berjalan tanpa hak Administrator.
 - File baru di Downloads, Desktop dan Startup diperiksa setelah selesai ditulis. Unduhan yang belum selesai (`.crdownload`, `.part`) baru diperiksa setelah browser mengganti namanya.

@@ -3,7 +3,7 @@
 Aplikasi desktop Windows 11 (C# / .NET 10 / WPF) yang menggabungkan pemindai malware, analis script, karantina aman, dashboard keamanan, dan informasi sistem.
 
 > **Status: v0.3.0 — semua modul utama: scan, Network Security, Hacking Detection, Privacy Audit, Junk Cleaner, Startup & Performance, Software Manager, Reports.**
-> Seluruh solusi ter-compile; 80/80 self-test lulus (termasuk YARA-X dengan 5.088 aturan YARA Forge asli dan monitor real-time pada file sungguhan). v0.1–v0.5 sudah dicoba di Windows 11; laporan baru v0.6.0 belum — lihat [Status verifikasi](#status-verifikasi).
+> Seluruh solusi ter-compile; 81/81 self-test lulus (termasuk YARA-X dengan 5.088 aturan YARA Forge asli dan monitor real-time pada file sungguhan). v0.1–v0.5 sudah dicoba di Windows 11; laporan baru v0.6.0 belum — lihat [Status verifikasi](#status-verifikasi).
 
 ## Fitur yang sudah ada
 
@@ -38,6 +38,12 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 Hasil: `publish\AditCleaner.exe` (self-contained, tanpa perlu install .NET) dan `dist\AditCleanerSetup.exe`.
 Detail di [docs/INSTALL.md](docs/INSTALL.md). Alternatif tanpa PC dev: push ke GitHub — workflow `.github/workflows/build.yml` mem-build keduanya di runner Windows.
+
+### Baru di v0.7.0
+- **Lisensi Professional & VVIP (klien)**: halaman **Lisensi** untuk masuk dengan akun pembelian, mengaktifkan ID lisensi di perangkat ini (satu perangkat aktif), melihat status, sisa hari, dan masa tenggang offline, plus melepaskan/meminta penggantian perangkat.
+- Token entitlement **Ed25519** diverifikasi secara lokal; masa tenggang offline 72 jam dan deteksi clock rollback berjalan tanpa internet. ID perangkat & token disimpan terenkripsi (DPAPI).
+- **Gating fitur premium**: Perlindungan Real-time kini memerlukan lisensi aktif (pola yang sama bisa diperluas ke modul premium lain). Status lisensi tampil di Dashboard.
+- Lisensi diberlakukan hanya bila kunci publik server ditanam (`TrustedKeys.cs`) dan URL server diatur; tanpa itu aplikasi berjalan seperti biasa. Backend-nya ada di repo privat **AditCleaner-Server**.
 
 ### Baru di v0.6.0
 - **Laporan untuk modul baru** (PDF, HTML, CSV, JSON): Kesehatan Hardware (disk, SMART, suhu, baterai dan riwayatnya), Deteksi Penyadapan (perubahan gateway/DNS/proxy/adapter dan daftar sertifikat root), Perubahan Sistem, dan Perlindungan Real-time (status, folder, peringatan 30 hari).

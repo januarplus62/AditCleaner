@@ -8,6 +8,7 @@ using AditCleaner.App.Mvvm;
 using AditCleaner.App.Services;
 using AditCleaner.Core.Audit;
 using AditCleaner.Core.Hardware;
+using AditCleaner.Licensing;
 using AditCleaner.Core.Models;
 using AditCleaner.Core.Monitoring;
 using AditCleaner.Core.Quarantine;
@@ -329,6 +330,11 @@ public sealed class RealtimeViewModel : PageViewModel
 
     private async Task StartAsync()
     {
+        if (!_s.License.Allowed(Features.RealtimeProtection))
+        {
+            Dialogs.Error("Perlindungan real-time adalah fitur premium. Buka halaman Lisensi untuk mengaktifkan lisensi Professional atau VVIP Anda.");
+            return;
+        }
         await SaveAsync();
         BackgroundMonitor.StartProcess();
         for (int i = 0; i < 20 && !BackgroundMonitor.IsRunning(); i++) await Task.Delay(250);
@@ -349,6 +355,11 @@ public sealed class RealtimeViewModel : PageViewModel
 
     private async Task EnableAutoStartAsync()
     {
+        if (!_s.License.Allowed(Features.RealtimeProtection))
+        {
+            Dialogs.Error("Perlindungan real-time adalah fitur premium. Buka halaman Lisensi untuk mengaktifkannya.");
+            return;
+        }
         string exe = Environment.ProcessPath ?? "";
         if (!Dialogs.Confirm($"Mulai perlindungan real-time otomatis setiap kali Anda login?\n\nTask Windows akan dibuat di Task Scheduler (folder AditCleaner, nama RealtimeMonitor) yang menjalankan:\n{exe} --monitor\n\nTask berjalan sebagai akun Anda tanpa hak Administrator dan bisa dihapus kapan saja dari halaman ini.", "Mulai otomatis", warning: false))
             return;

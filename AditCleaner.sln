@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AditCleaner.SelfTest", "tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AditCleaner.Reports", "src\AditCleaner.Reports\AditCleaner.Reports.csproj", "{62D98350-DEDD-4425-AAF5-618CAD7ED412}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AditCleaner.Licensing", "src\AditCleaner.Licensing\AditCleaner.Licensing.csproj", "{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -101,6 +103,18 @@ Global
 		{62D98350-DEDD-4425-AAF5-618CAD7ED412}.Release|x64.Build.0 = Release|Any CPU
 		{62D98350-DEDD-4425-AAF5-618CAD7ED412}.Release|x86.ActiveCfg = Release|Any CPU
 		{62D98350-DEDD-4425-AAF5-618CAD7ED412}.Release|x86.Build.0 = Release|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Debug|x64.Build.0 = Debug|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Debug|x86.Build.0 = Debug|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Release|x64.ActiveCfg = Release|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Release|x64.Build.0 = Release|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Release|x86.ActiveCfg = Release|Any CPU
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -112,5 +126,6 @@ Global
 		{504119EC-D70F-4348-ADB9-39549B4EDC03} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{5168A29A-98D8-4D0A-939A-23B0B0C6CE69} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{62D98350-DEDD-4425-AAF5-618CAD7ED412} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{2BAE07FE-27D7-47BA-885C-2ACA34C102CF} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

@@ -8,6 +8,7 @@ using AditCleaner.Core.Audit;
 using AditCleaner.Core.Models;
 using AditCleaner.Core.Platform;
 using AditCleaner.Windows;
+using AditCleaner.Licensing;
 
 namespace AditCleaner.App.ViewModels;
 
@@ -105,6 +106,7 @@ public sealed class DashboardViewModel : PageViewModel
     public StatusTile JunkTile { get; } = new("File sampah");
     public StatusTile YaraTile { get; } = new("Aturan deteksi (YARA & hash)");
     public StatusTile RealtimeTile { get; } = new("Perlindungan real-time");
+    public StatusTile LicenseTile { get; } = new("Lisensi");
     public ObservableCollection<AditCleaner.Data.SqliteStore.NotificationRow> Notifications { get; } = new();
     public bool HasNotifications => Notifications.Count > 0;
     public AsyncRelayCommand MarkReadCommand { get; private set; } = null!;
@@ -187,6 +189,14 @@ public sealed class DashboardViewModel : PageViewModel
             YaraTile.Update(_s.Yara.IsAvailable ? $"{_s.Yara.LoadedRuleCount:N0} aturan YARA" : "YARA belum aktif",
                 _s.Yara.LoadedRuleCount > 100 ? RiskLevel.None : RiskLevel.Low,
                 _s.HashStatus + (_s.Settings.LastUpdateCheck is { } lu ? $" • diperbarui {lu:dd MMM}" : " • buka Update Center untuk mengunduh aturan"));
+            var lic = _s.License;
+            var le = lic.Manager.Evaluate();
+            LicenseTile.Update(
+                lic.Enforced ? le.Status.ToIndonesian() : "Tidak diberlakukan",
+                !lic.Enforced || le.PremiumEnabled ? RiskLevel.None : RiskLevel.High,
+                !lic.Enforced ? "Buka halaman Lisensi untuk mengaktifkan"
+                    : le.PremiumEnabled ? $"{(le.Token?.PlanCode == "VVIP" ? "VVIP" : "Professional")} • {le.RemainingDays} hari tersisa"
+                    : "Fitur premium nonaktif — buka halaman Lisensi");
             bool rt = BackgroundMonitor.IsRunning();
             RealtimeTile.Update(rt ? "Aktif" : "Tidak aktif", rt ? RiskLevel.None : RiskLevel.Low,
                 rt ? "Memantau Downloads, Desktop, Startup & pola ransomware" : "Nyalakan di halaman Perlindungan Real-time");

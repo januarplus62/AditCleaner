@@ -36,6 +36,7 @@ public sealed class MainViewModel : ObservableObject
     public PrivacyViewModel Privacy { get; }
     public ReportsViewModel Reports { get; }
     public UpdateCenterViewModel UpdateCenter { get; }
+    public LicenseViewModel License { get; }
     public SchedulerViewModel Scheduler { get; }
     public RealtimeViewModel Realtime { get; }
     public HardwareHealthViewModel Hardware { get; }
@@ -70,6 +71,7 @@ public sealed class MainViewModel : ObservableObject
         Privacy = new PrivacyViewModel(services);
         Reports = new ReportsViewModel(services);
         UpdateCenter = new UpdateCenterViewModel(services);
+        License = new LicenseViewModel(services);
         Scheduler = new SchedulerViewModel(services);
         Realtime = new RealtimeViewModel(services);
         Hardware = new HardwareHealthViewModel(services);
@@ -101,6 +103,7 @@ public sealed class MainViewModel : ObservableObject
         Navigation.Add(new NavItem("Reports", "\uE8A5", () => Go(Reports)));
         Navigation.Add(new NavItem("Jadwal", "\uE787", () => Go(Scheduler)));
         Navigation.Add(new NavItem("Update Center", "\uE895", () => Go(UpdateCenter)));
+        Navigation.Add(new NavItem("Lisensi", "\uE8D7", () => Go(License)));
         Navigation.Add(new NavItem("Pengaturan", "\uE713", () => Go(Settings)));
         Navigation.Add(new NavItem("Tentang", "\uE946", () => Go(About)));
         Navigation[0].IsSelected = true;

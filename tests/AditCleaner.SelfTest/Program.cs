@@ -15,6 +15,13 @@ using AditCleaner.Core.Scheduling;
 using AditCleaner.Core.Updates;
 using AditCleaner.Core.Protection;
 using AditCleaner.Core.Monitoring;
+using System.Net;
+using System.Net.Http;
+using AditCleaner.Licensing;
+using Org.BouncyCastle.Crypto.Generators;
+using Org.BouncyCastle.Crypto.Parameters;
+using Org.BouncyCastle.Crypto.Signers;
+using Org.BouncyCastle.Security;
 
 // ---------------------------------------------------------------------------------------------
 // Adit Cleaner self-test. Uses only harmless samples: the EICAR test string (assembled at
@@ -1420,6 +1427,76 @@ TestSync("Reports v0.5: hardware, interception, system changes and real-time rep
     Assert(AditCleaner.Reports.HtmlReportWriter.Render(rtReport).Contains("x.exe") && rtReport.ThreatsDetected.StartsWith("1 peringatan"), rtReport.ThreatsDetected);
 });
 
+// ================================ Licensing client (v0.7) ================================
+
+TestSync("Licensing client: token verification, and LicenseManager login→activate→revoke over a stub server", () =>
+{
+    (byte[] Pub, byte[] Priv) GenKey()
+    {
+        var g = new Ed25519KeyPairGenerator();
+        g.Init(new Ed25519KeyGenerationParameters(new SecureRandom()));
+        var kp = g.GenerateKeyPair();
+        return (((Ed25519PublicKeyParameters)kp.Public).GetEncoded(), ((Ed25519PrivateKeyParameters)kp.Private).GetEncoded());
+    }
+    byte[] SignBytes(byte[] msg, byte[] priv)
+    {
+        var s = new Ed25519Signer();
+        s.Init(true, new Ed25519PrivateKeyParameters(priv, 0));
+        s.BlockUpdate(msg, 0, msg.Length);
+        return s.GenerateSignature();
+    }
+
+    var (pub, priv) = GenKey();
+    var verifier = new TokenVerifier(new Dictionary<string, byte[]> { ["k-test"] = pub },
+        TrustedKeys.Issuer, TrustedKeys.Audience, TrustedKeys.Product);
+
+    string SignToken(string plan)
+    {
+        var tok = new EntitlementToken
+        {
+            KeyId = "k-test", Issuer = TrustedKeys.Issuer, Audience = TrustedKeys.Audience, Product = TrustedKeys.Product,
+            LicenseId = "lic1", CustomerId = "cust1", DeviceId = "hw", PlanCode = plan,
+            Features = plan == "VVIP" ? [AditCleaner.Licensing.Features.RealtimeProtection, AditCleaner.Licensing.Features.PrioritySupport] : [AditCleaner.Licensing.Features.RealtimeProtection],
+            IssuedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            ExpiresAtUnix = DateTimeOffset.UtcNow.AddDays(30).ToUnixTimeSeconds(),
+            OfflineValidUntilUnix = DateTimeOffset.UtcNow.AddHours(72).ToUnixTimeSeconds(),
+            Nonce = Guid.NewGuid().ToString("N"),
+        };
+        return TokenCodec.Encode(tok, SignBytes(tok.CanonicalBytes(), priv));
+    }
+
+    // Direct verification: good token accepted; wrong key rejected.
+    Assert(verifier.Verify(SignToken("PRO")).Ok, "signed token verifies");
+    var (otherPub, _) = GenKey();
+    var wrongVerifier = new TokenVerifier(new Dictionary<string, byte[]> { ["k-test"] = otherPub }, TrustedKeys.Issuer, TrustedKeys.Audience, TrustedKeys.Product);
+    Assert(wrongVerifier.Verify(SignToken("PRO")).Error == TokenVerifyError.BadSignature, "wrong key rejected");
+
+    var handler = new StubLicenseHandler(() => SignToken("PRO"));
+    var api = new LicenseApiClient(new HttpClient(handler), "https://license.test.local");
+    var store = new MemLicenseStore();
+    var mgr = new LicenseManager(api, store, verifier, "0.7.0");
+
+    Assert(!mgr.Evaluate().PremiumEnabled, "no premium before activation");
+    var login = mgr.LoginAsync("buyer@example.com", "password123").GetAwaiter().GetResult();
+    Assert(login.Ok && mgr.LoggedIn, "login ok");
+    var act = mgr.ActivateAsync("lic1", "PC").GetAwaiter().GetResult();
+    Assert(act.Ok && act.Status == "Active", "activate ok: " + act.Message);
+    var e = mgr.Evaluate();
+    Assert(e.PremiumEnabled && e.HasFeature(AditCleaner.Licensing.Features.RealtimeProtection), "premium on with feature");
+
+    // Server revokes → client enforces it at the next validation and offline afterwards.
+    handler.Revoked = true;
+    var val = mgr.ValidateAsync().GetAwaiter().GetResult();
+    Assert(val.Status == "Revoked", "server revoked: " + val.Status);
+    Assert(!mgr.Evaluate().PremiumEnabled, "premium off after revoke");
+
+    // Persisted state: a fresh manager over the same store stays revoked.
+    Assert(!new LicenseManager(api, store, verifier, "0.7.0").Evaluate().PremiumEnabled, "revoked persisted across restart");
+
+    // TrustedKeys placeholder build is not configured (safe default: unlicensed).
+    Assert(!TrustedKeys.Configured, "placeholder key = not configured");
+});
+
 // ================================ Runner ================================
 
 int passed = 0, failed = 0;
@@ -1458,3 +1535,32 @@ static void Throws<T>(Action a) where T : Exception
 
 static string Describe(ScriptAnalysis a) =>
     $"{a.Verdict}/{a.Risk} score={a.Score} [{string.Join(", ", a.Findings.Select(f => $"{f.RuleId}@{f.Line}"))}]";
+
+// -------------------------------------------------------------------------- licensing test doubles
+
+sealed class StubLicenseHandler(Func<string> tokenFactory) : HttpMessageHandler
+{
+    public bool Revoked;
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        string path = request.RequestUri!.AbsolutePath;
+        var code = HttpStatusCode.OK;
+        string json;
+        if (path.EndsWith("/auth/login"))
+            json = "{\"token\":\"jwt-test\",\"customerId\":\"cust1\",\"email\":\"buyer@example.com\"}";
+        else if (path.EndsWith("/licenses/activate") || path.EndsWith("/licenses/validate") || path.EndsWith("/licenses/heartbeat"))
+            json = Revoked
+                ? "{\"ok\":false,\"status\":\"Revoked\",\"statusText\":\"Dicabut\",\"token\":null,\"remainingDays\":0,\"expiresAtUtc\":null,\"message\":\"Lisensi dicabut.\"}"
+                : $"{{\"ok\":true,\"status\":\"Active\",\"statusText\":\"Aktif\",\"token\":\"{tokenFactory()}\",\"remainingDays\":30,\"expiresAtUtc\":\"{DateTimeOffset.UtcNow.AddDays(30):O}\",\"message\":\"ok\"}}";
+        else { code = HttpStatusCode.NotFound; json = "{}"; }
+        return Task.FromResult(new HttpResponseMessage(code) { Content = new StringContent(json, Encoding.UTF8, "application/json") });
+    }
+}
+
+sealed class MemLicenseStore : ILicenseStore
+{
+    private PersistedLicenseState _state = new() { HardwareId = "hw-test" };
+    public PersistedLicenseState Load() => _state;
+    public void Save(PersistedLicenseState state) => _state = state;
+}

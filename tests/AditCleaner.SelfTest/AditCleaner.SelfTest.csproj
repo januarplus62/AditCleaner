@@ -15,6 +15,7 @@
     <ProjectReference Include="..\..\src\AditCleaner.Core\AditCleaner.Core.csproj" />
     <ProjectReference Include="..\..\src\AditCleaner.Reports\AditCleaner.Reports.csproj" />
     <ProjectReference Include="..\..\src\AditCleaner.Data\AditCleaner.Data.csproj" />
+    <ProjectReference Include="..\..\src\AditCleaner.Licensing\AditCleaner.Licensing.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\rules\signatures.json" Link="rules\signatures.json" CopyToOutputDirectory="PreserveNewest" />

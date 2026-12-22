@@ -135,6 +135,7 @@
                 <ContentControl Content="{Binding JunkTile}" />
                 <ContentControl Content="{Binding YaraTile}" />
                 <ContentControl Content="{Binding RealtimeTile}" />
+                <ContentControl Content="{Binding LicenseTile}" />
                 <ContentControl Content="{Binding SoftwareTile}" />
             </UniformGrid>
         </StackPanel>

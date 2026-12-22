@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Client-side licensing: verifies the server's Ed25519 entitlement tokens and runs the offline-grace /
+    rollback state machine. It holds ONLY the trusted PUBLIC key(s) — never a private signing key.
+    Pure .NET (net10.0) so it has no WPF/Windows dependency; DPAPI storage lives in the app layer.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AditCleaner.Licensing</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" />
+  </ItemGroup>
+</Project>

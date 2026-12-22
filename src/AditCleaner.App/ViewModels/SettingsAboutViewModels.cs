@@ -92,7 +92,7 @@ public sealed record RoadmapItem(string Phase, string Module, string Description
 public sealed class AboutViewModel(AppServices s) : PageViewModel
 {
     public override string Title => "Tentang Adit Cleaner";
-    public string Version => typeof(AboutViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.6.0";
+    public string Version => typeof(AboutViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.7.0";
 
     public override Task OnNavigatedToAsync()
     {

@@ -24,6 +24,7 @@
             <DataTemplate DataType="{x:Type vm:PrivacyViewModel}"><views:PrivacyView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><views:ReportsView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:UpdateCenterViewModel}"><views:UpdateCenterView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:LicenseViewModel}"><views:LicenseView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SchedulerViewModel}"><views:SchedulerView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:RealtimeViewModel}"><views:RealtimeView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:HardwareHealthViewModel}"><views:HardwareHealthView /></DataTemplate>

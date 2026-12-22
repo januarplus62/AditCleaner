@@ -24,6 +24,7 @@
     <ProjectReference Include="..\AditCleaner.Data\AditCleaner.Data.csproj" />
     <ProjectReference Include="..\AditCleaner.Windows\AditCleaner.Windows.csproj" />
     <ProjectReference Include="..\AditCleaner.Reports\AditCleaner.Reports.csproj" />
+    <ProjectReference Include="..\AditCleaner.Licensing\AditCleaner.Licensing.csproj" />
   </ItemGroup>
 
   <ItemGroup>
