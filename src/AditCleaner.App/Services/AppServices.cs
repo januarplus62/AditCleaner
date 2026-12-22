@@ -35,7 +35,7 @@ public sealed class AppServices
     public Task DetectionContentReady { get; private set; } = Task.CompletedTask;
     public required AppSettings Settings { get; set; }
 
-    /// <summary>Licensing (Professional/VVIP). Enforced only when a trusted key is embedded and a server URL is set.</summary>
+    /// <summary>Licensing (Professional/VVIP). Premium features need a valid license; everything else always runs.</summary>
     public LicenseGate License { get; private set; } = null!;
     public string? SignatureLoadError { get; init; }
     public bool IsElevated { get; } = WindowsPlatform.IsElevated();
@@ -142,7 +142,7 @@ public sealed class AppServices
         self = Current;
         Current.License = new LicenseGate(Current);
         Current.DetectionContentReady = Task.Run(Current.ReloadDetectionContent);
-        if (settings.AutoUpdateOnStart && (settings.LastUpdateCheck is null || DateTimeOffset.Now - settings.LastUpdateCheck > TimeSpan.FromDays(1)))
+        if (settings.AutoUpdateOnStart && Current.License.Allowed(AditCleaner.Licensing.Features.UpdateCenter) && (settings.LastUpdateCheck is null || DateTimeOffset.Now - settings.LastUpdateCheck > TimeSpan.FromDays(1)))
             _ = Task.Run(async () =>
             {
                 await Current.DetectionContentReady;

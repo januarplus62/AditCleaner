@@ -12,6 +12,8 @@ namespace AditCleaner.Licensing;
 public static class TrustedKeys
 {
     public const string Issuer = "https://aditcleaner.taildc4daf.ts.net";   // must equal the server's ADIT_ISSUER
+    /// <summary>License server address. Embedded (not a setting), so licensing cannot be switched off by clearing it.</summary>
+    public const string ServerUrl = Issuer;
     public const string Audience = "adit-cleaner-desktop";
     public const string Product = "AditCleaner";
 

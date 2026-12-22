@@ -549,6 +549,28 @@ public sealed class SqliteStore : IScanHistoryStore
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
+    /// <summary>Reads one named value from app_settings (separate from the main settings JSON).</summary>
+    public async Task<string?> GetValueAsync(string key, CancellationToken ct = default)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        await using var cmd = Cmd(c, null, "SELECT value FROM app_settings WHERE key = $k");
+        cmd.Parameters.AddWithValue("$k", key);
+        return await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false) as string;
+    }
+
+    public async Task SetValueAsync(string key, string value, CancellationToken ct = default)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        await using var cmd = Cmd(c, null, """
+            INSERT INTO app_settings (key, value, updated_at) VALUES ($k, $v, $t)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+            """);
+        cmd.Parameters.AddWithValue("$k", key);
+        cmd.Parameters.AddWithValue("$v", value);
+        cmd.Parameters.AddWithValue("$t", Now());
+        await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+    }
+
     // ---------------- Audit ----------------
 
     public async Task AddAuditAsync(string action, string target, string? detail, CancellationToken ct = default)

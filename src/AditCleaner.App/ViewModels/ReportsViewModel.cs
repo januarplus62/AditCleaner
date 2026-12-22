@@ -74,6 +74,19 @@ public sealed class ReportsViewModel : PageViewModel
     {
         var opt = Selected!;
         var fmt = Format;
+        // These reports run the premium checks themselves.
+        string? feature = opt.Kind switch
+        {
+            ReportKind.HardwareHealth => AditCleaner.Licensing.Features.HardwareHealth,
+            ReportKind.Interception => AditCleaner.Licensing.Features.InterceptionDetection,
+            ReportKind.SystemChanges => AditCleaner.Licensing.Features.SystemChanges,
+            _ => null,
+        };
+        if (feature is not null && !_s.License.Allowed(feature))
+        {
+            Dialogs.Error(LicenseGate.LockedMessage("Laporan ini"));
+            return;
+        }
         IsBusy = true;
         try
         {

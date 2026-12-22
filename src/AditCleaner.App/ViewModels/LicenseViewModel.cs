@@ -7,7 +7,7 @@ namespace AditCleaner.App.ViewModels;
 public sealed class LicenseViewModel : PageViewModel
 {
     private readonly AppServices _s;
-    private string? _serverUrl, _email, _licenseIdInput;
+    private string? _email, _licenseIdInput;
     private string _message = "";
     private bool _busy;
     private LicenseEvaluation _eval;
@@ -15,23 +15,20 @@ public sealed class LicenseViewModel : PageViewModel
     public LicenseViewModel(AppServices services)
     {
         _s = services;
-        _serverUrl = services.Settings.LicenseServerUrl;
         _email = Manager.Email;
         _licenseIdInput = Manager.LicenseId;
         _eval = Manager.Evaluate();
-        SaveUrlCommand = new AsyncRelayCommand(SaveUrlAsync, () => !IsBusy);
         ActivateCommand = new AsyncRelayCommand(ActivateAsync, () => !IsBusy);
         ValidateCommand = new AsyncRelayCommand(ValidateAsync, () => !IsBusy);
         DeactivateCommand = new AsyncRelayCommand(DeactivateAsync, () => !IsBusy && Manager.LicenseId is not null);
         ReplacementCommand = new AsyncRelayCommand(ReplacementAsync, () => !IsBusy);
-        SignOutCommand = new RelayCommand(() => { Manager.SignOut(); Refresh("Keluar dari akun."); });
+        SignOutCommand = new AsyncRelayCommand(SignOutAsync, () => !IsBusy);
     }
 
     private LicenseManager Manager => _s.License.Manager;
 
     public override string Title => "Lisensi";
 
-    public string? ServerUrl { get => _serverUrl; set => Set(ref _serverUrl, value); }
     public string? Email { get => _email; set => Set(ref _email, value); }
     public string? LicenseIdInput { get => _licenseIdInput; set => Set(ref _licenseIdInput, value); }
     public string Message { get => _message; private set => Set(ref _message, value); }
@@ -51,12 +48,11 @@ public sealed class LicenseViewModel : PageViewModel
     public string SetupNote => KeysConfigured ? "" :
         "Build ini belum menanam kunci publik server, jadi lisensi belum diberlakukan. Jalankan tools/AditCleaner.KeyGen di server, lalu tanam kunci publiknya di AditCleaner.Licensing/TrustedKeys.cs dan build ulang.";
 
-    public AsyncRelayCommand SaveUrlCommand { get; }
     public AsyncRelayCommand ActivateCommand { get; }
     public AsyncRelayCommand ValidateCommand { get; }
     public AsyncRelayCommand DeactivateCommand { get; }
     public AsyncRelayCommand ReplacementCommand { get; }
-    public RelayCommand SignOutCommand { get; }
+    public AsyncRelayCommand SignOutCommand { get; }
 
     public override Task OnNavigatedToAsync()
     {
@@ -64,20 +60,24 @@ public sealed class LicenseViewModel : PageViewModel
         return Task.CompletedTask;
     }
 
-    private async Task SaveUrlAsync()
+    private async Task SignOutAsync()
     {
-        _s.Settings.LicenseServerUrl = string.IsNullOrWhiteSpace(ServerUrl) ? null : ServerUrl.Trim();
-        await _s.Store.SaveSettingsAsync(_s.Settings);
-        Refresh("URL server disimpan. Buka ulang halaman ini bila baru pertama kali mengaturnya.");
+        if (Manager.IsPremium && !Dialogs.Confirm("Keluar dari akun?\n\nTanpa akun, lisensi tidak bisa divalidasi otomatis dan fitur premium berhenti paling lama 72 jam setelah validasi terakhir.", "Keluar", warning: false)) return;
+        await RunAsync(async () => { await Manager.SignOutAsync(); Message = "Keluar dari akun."; });
     }
 
     /// <summary>Called from the view's code-behind with the PasswordBox value (never stored in the VM).</summary>
-    public async Task LoginAsync(string password)
+    public Task LoginAsync(string password) => SignInAsync(password, register: false);
+
+    public Task RegisterAsync(string password) => SignInAsync(password, register: true);
+
+    private async Task SignInAsync(string password, bool register)
     {
+        if (IsBusy) return;
         if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrEmpty(password)) { Message = "Isi email dan kata sandi."; return; }
         await RunAsync(async () =>
         {
-            var r = await Manager.LoginAsync(Email!.Trim(), password);
+            var r = register ? await Manager.RegisterAsync(Email!.Trim(), password) : await Manager.LoginAsync(Email!.Trim(), password);
             Message = r.Message;
         });
     }

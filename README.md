@@ -3,7 +3,7 @@
 Aplikasi desktop Windows 11 (C# / .NET 10 / WPF) yang menggabungkan pemindai malware, analis script, karantina aman, dashboard keamanan, dan informasi sistem.
 
 > **Status: v0.3.0 — semua modul utama: scan, Network Security, Hacking Detection, Privacy Audit, Junk Cleaner, Startup & Performance, Software Manager, Reports.**
-> Seluruh solusi ter-compile; 81/81 self-test lulus (termasuk YARA-X dengan 5.088 aturan YARA Forge asli dan monitor real-time pada file sungguhan). v0.1–v0.5 sudah dicoba di Windows 11; laporan baru v0.6.0 belum — lihat [Status verifikasi](#status-verifikasi).
+> Seluruh solusi ter-compile; 83/83 self-test lulus (termasuk YARA-X dengan 5.088 aturan YARA Forge asli dan monitor real-time pada file sungguhan). v0.1–v0.5 sudah dicoba di Windows 11; laporan baru v0.6.0 belum — lihat [Status verifikasi](#status-verifikasi).
 
 ## Fitur yang sudah ada
 
@@ -42,8 +42,10 @@ Detail di [docs/INSTALL.md](docs/INSTALL.md). Alternatif tanpa PC dev: push ke G
 ### Baru di v0.7.0
 - **Lisensi Professional & VVIP (klien)**: halaman **Lisensi** untuk masuk dengan akun pembelian, mengaktifkan ID lisensi di perangkat ini (satu perangkat aktif), melihat status, sisa hari, dan masa tenggang offline, plus melepaskan/meminta penggantian perangkat.
 - Token entitlement **Ed25519** diverifikasi secara lokal; masa tenggang offline 72 jam dan deteksi clock rollback berjalan tanpa internet. ID perangkat & token disimpan terenkripsi (DPAPI).
-- **Gating fitur premium**: Perlindungan Real-time kini memerlukan lisensi aktif (pola yang sama bisa diperluas ke modul premium lain). Status lisensi tampil di Dashboard.
-- Lisensi diberlakukan hanya bila kunci publik server ditanam (`TrustedKeys.cs`) dan URL server diatur; tanpa itu aplikasi berjalan seperti biasa. Backend-nya ada di repo privat **AditCleaner-Server**.
+- **Fitur premium** (memerlukan lisensi aktif): Perlindungan Real-time, Jadwal, Update Center, Hardware Health, Deteksi Penyadapan, dan Perubahan Sistem. Scan, karantina, audit, pembersih dan modul lain tetap gratis. Tanpa lisensi, monitor yang sedang berjalan berhenti dengan notifikasi; jadwal lama tetap bisa dihapus.
+- **Validasi otomatis** di latar belakang (paling cepat tiap 12 jam) oleh aplikasi dan monitor, jadi masa tenggang 72 jam hanya terpakai saat benar-benar offline. Akun baru bisa didaftarkan dari halaman Lisensi.
+- Tanda manipulasi lisensi (token diubah, token milik perangkat lain, jam sistem dimundurkan) dilaporkan ke server, maksimal sekali sehari per jenis. Yang dikirim hanya jenis kejadian, ID lisensi, ID instalasi acak dan versi aplikasi.
+- Alamat server dan kunci publiknya ditanam di `TrustedKeys.cs`, jadi lisensi selalu berlaku. Backend-nya ada di repo privat **AditCleaner-Server**.
 
 ### Baru di v0.6.0
 - **Laporan untuk modul baru** (PDF, HTML, CSV, JSON): Kesehatan Hardware (disk, SMART, suhu, baterai dan riwayatnya), Deteksi Penyadapan (perubahan gateway/DNS/proxy/adapter dan daftar sertifikat root), Perubahan Sistem, dan Perlindungan Real-time (status, folder, peringatan 30 hari).
@@ -73,7 +75,7 @@ AditCleaner.sln
 ├─ src/AditCleaner.Windows   WMI (System.Management): info sistem, Security Center, Defender, Firewall, driver
 ├─ src/AditCleaner.Reports   Laporan PDF (QuestPDF, lisensi Community), HTML, CSV, JSON
 ├─ src/AditCleaner.App       WPF + MVVM: UI, tema gelap navy/cyan, ikon & splash
-├─ tests/AditCleaner.SelfTest  80 tes (EICAR, script, arsip, karantina, YARA, update, real-time, hardware, jaringan, …)
+├─ tests/AditCleaner.SelfTest  83 tes (EICAR, script, arsip, karantina, YARA, update, real-time, hardware, jaringan, …)
 ├─ rules/signatures.json     Database signature (pola base64 agar file ini tidak ditandai AV lain)
 ├─ installer/AditCleaner.nsi Installer NSIS
 └─ docs/                     INSTALL, USER_GUIDE, DEVELOPER (arsitektur + skema DB), TEST_REPORT
@@ -93,11 +95,13 @@ AditCleaner.sln
 
 | Bagian | Status |
 |---|---|
-| Self-test (80, termasuk YARA-X, Update Center, monitor real-time, pembaruan aplikasi) | ✅ Lulus semua (.NET SDK 10.0.116) |
+| Self-test (83, termasuk lisensi, YARA-X, Update Center, monitor real-time, pembaruan aplikasi) | ✅ Lulus semua (.NET SDK 10.0.116) |
 | Seluruh solusi (6 proyek + XAML) | ✅ Build Release 0 error, 0 warning |
 | `AditCleaner.exe` + `AditCleanerSetup.exe` v0.6.0 | ✅ Dibuat (`dotnet publish` + NSIS 3.09) |
 | v0.1–v0.5 di Windows 11 | ✅ Dicoba pengguna, berjalan |
 | Laporan baru v0.6.0 di Windows 11 | ❌ Belum diuji di Windows |
+| Lisensi v0.7.0: pustaka klien terhadap server asli | ✅ Lulus (server + PostgreSQL uji) |
+| Lisensi v0.7.0: halaman Lisensi, penguncian fitur, monitor di Windows 11 | ❌ Belum diuji di Windows |
 
 Komponen pihak ketiga: YARA-X (BSD-3) melalui YaraXSharp (MIT), Microsoft.Data.Sqlite, System.Management, System.Diagnostics.EventLog, System.ServiceProcess.ServiceController (MIT), QuestPDF (lisensi Community — gratis untuk individu dan organisasi dengan pendapatan < USD 1 juta/tahun).
 

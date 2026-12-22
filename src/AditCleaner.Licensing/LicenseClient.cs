@@ -60,12 +60,15 @@ public sealed class LicenseClient(TokenVerifier verifier, LicenseClientOptions? 
         if (!result.Ok || result.Token is null) return false;
         long iat = result.Token.IssuedAtUnix;
         long localNow = localNowUtc.ToUnixTimeSeconds();
+        // The server's fresh iat confirms the local clock is right, so an earlier wrong "future" clock that was
+        // corrected since must not count as a rollback forever. MaxServerTimeUnix still never decreases.
+        bool clockConfirmed = Math.Abs(localNow - iat) <= (long)_opt.ClockSkew.TotalSeconds;
         updated = current with
         {
             TokenWire = wireToken,
             LastValidationUnix = localNow,
             MaxServerTimeUnix = Math.Max(current.MaxServerTimeUnix, iat),
-            MaxLocalTimeUnix = Math.Max(current.MaxLocalTimeUnix, localNow),
+            MaxLocalTimeUnix = clockConfirmed ? localNow : Math.Max(current.MaxLocalTimeUnix, localNow),
             ServerTerminalStatus = null,
         };
         return true;

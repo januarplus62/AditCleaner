@@ -19,6 +19,13 @@ public static class ScheduledRunner
     {
         s.Log.Info("Scheduled job started", new { job });
         await s.Store.AddAuditAsync("ScheduledRun", job.ToString(), "start");
+        if (!await s.License.RefreshAndCheckAsync(AditCleaner.Licensing.Features.ScheduledTasks))
+        {
+            await s.Store.AddAuditAsync("ScheduledRun", job.ToString(), "skipped: no license");
+            await Notifier.NotifyAsync(s, job.ToString(), RiskLevel.Low, $"{ScheduleInfo.Title(job)} tidak dijalankan",
+                "Jadwal memerlukan lisensi aktif. Buka Adit Cleaner → Lisensi, atau hapus jadwal ini di halaman Jadwal.", toast: true);
+            return 2;
+        }
         try
         {
             int code = job switch

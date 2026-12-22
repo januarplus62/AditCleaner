@@ -53,28 +53,17 @@
                 </StackPanel>
             </Border>
 
-            <!-- Server URL -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
-                <StackPanel>
-                    <TextBlock Text="Server lisensi" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
-                    <TextBlock Text="Alamat backend lisensi Anda (https). Kosongkan bila belum dipasang." Style="{StaticResource Caption}" Margin="0,0,0,6" />
-                    <StackPanel Orientation="Horizontal">
-                        <TextBox Text="{Binding ServerUrl, UpdateSourceTrigger=PropertyChanged}" Width="420" />
-                        <Button Content="Simpan URL" Command="{Binding SaveUrlCommand}" Margin="8,0,0,0" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
             <!-- Account -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
                     <TextBlock Text="Akun pembelian" Style="{StaticResource SectionTitle}" Margin="0,0,0,6" />
                     <StackPanel Visibility="{Binding LoggedIn, Converter={StaticResource InverseBoolToVisibility}}">
-                        <TextBlock Text="Masuk dengan email dan kata sandi akun tempat Anda membeli lisensi." Style="{StaticResource Caption}" Margin="0,0,0,6" />
+                        <TextBlock Text="Masuk dengan akun tempat Anda membeli lisensi, atau daftar bila belum punya akun (kata sandi minimal 8 karakter)." Style="{StaticResource Caption}" Margin="0,0,0,6" />
                         <WrapPanel>
                             <TextBox x:Name="EmailBox" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" Width="240" Margin="0,0,8,6" />
                             <PasswordBox x:Name="PasswordBox" Width="200" Margin="0,0,8,6" />
-                            <Button x:Name="LoginButton" Style="{StaticResource PrimaryButton}" Content="Masuk" Click="LoginButton_Click" Margin="0,0,0,6" />
+                            <Button x:Name="LoginButton" Style="{StaticResource PrimaryButton}" Content="Masuk" Click="LoginButton_Click" Margin="0,0,8,6" />
+                            <Button Content="Daftar akun baru" Click="RegisterButton_Click" Margin="0,0,0,6" />
                         </WrapPanel>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Visibility="{Binding LoggedIn, Converter={StaticResource BoolToVisibility}}">
